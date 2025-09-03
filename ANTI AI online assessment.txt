@@ -1,0 +1,15 @@
+How the Chatbot Works - 
+
+Chatbot begins with taking object-file(here pdf) from user using st.file_uploader later this file is stored in temporary path and this path is passed to PyPDFLoader and it loads the content and form document. 
+Then comes the use of RecursiveCharacterTextSplitter which splits the document in chunks and stores it in docs variable.
+This doc variable is later fed as input to Embedding model (I used huggingface's all-MiniLM-L6-v2) to convert text into vectors.
+Then I stored these vectors in vector database (I used FAISS vector db) locally to user's system to save memory.
+Then used this db as retriever and used search_type = "mmr" which will be used later when retrieving data by calculating similarity with the docs chunks and user question.
+Also created a dictionary of messages that store previous 3 interactions of user and Chat Bot to handle conversational context.
+A well formatted query with user question + retrieved chunks + messages (previous 3 interactions with chatbot) is passed to LLM (I used Groq's llama-3.1-8b-instant).
+When the user asks a question, the query is also converted into a vector.
+Vector similarity search finds the most relevant chunks.
+LLM answers the user question based on retrieved chunks, previous messages and user's question.
+
+So the pipeline is basically:
+User Query → Embedding Search → Retrieve Context → LLM Answer with Context
